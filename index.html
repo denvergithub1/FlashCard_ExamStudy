@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patent Bar Adaptive Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0f1117;
+  --surf:     #181c27;
+  --surf2:    #1e2335;
+  --border:   #2a3050;
+  --accent:   #4f8ef7;
+  --accent2:  #f7c34f;
+  --danger:   #f75f5f;
+  --success:  #4fca7a;
+  --warn:     #f7a84f;
+  --text:     #e8eaf2;
+  --muted:    #6b7499;
+  --r:        10px;
+  --mono:     'DM Mono', monospace;
+  --serif:    'DM Serif Display', serif;
+  --sans:     'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh;}
+
+/* HEADER */
+header{background:var(--surf);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;align-items:center;gap:12px;}
+header h1{font-family:var(--serif);font-size:21px;letter-spacing:.01em;}
+header h1 span{color:var(--accent);}
+.badge{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;}
+.badge-none{background:#2d1a1a;color:var(--danger);}
+.badge-ok{background:#0f2d1e;color:var(--success);}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 56px);overflow:hidden;}
+
+/* SIDEBAR */
+aside{background:var(--surf);border-right:1px solid var(--border);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:3px;}
+.slabel{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 0 5px;}
+.card{background:var(--surf2);border:1px solid var(--border);border-radius:var(--r);padding:11px;margin-bottom:5px;}
+.card-title{font-weight:600;font-size:12px;margin-bottom:6px;}
+label{display:block;font-size:11px;color:var(--muted);margin:7px 0 3px;}
+label:first-child{margin-top:0;}
+input[type=text],input[type=url],textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--sans);font-size:13px;padding:7px 9px;outline:none;resize:vertical;transition:border-color .15s;}
+input:focus,textarea:focus{border-color:var(--accent);}
+.file-in{width:100%;font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;cursor:pointer;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 13px;border-radius:6px;border:none;font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;width:100%;margin-top:5px;transition:opacity .15s,transform .1s;}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-success{background:var(--success);color:#0a1f13;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-ghost{background:var(--surf2);color:var(--text);border:1px solid var(--border);}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+.btn-sm{padding:5px 9px;font-size:12px;margin-top:3px;}
+.btn-row{display:flex;gap:6px;}
+.btn-row .btn{margin-top:0;}
+hr{border:none;border-top:1px solid var(--border);margin:9px 0;}
+.chk-row{display:flex;align-items:center;gap:7px;padding:7px 0 0;cursor:pointer;user-select:none;}
+.chk-row input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;}
+.chk-row span{font-size:12px;}
+.mic-row{display:flex;align-items:center;gap:6px;margin-top:7px;margin-bottom:2px;}
+.mic-row span{font-size:11px;color:var(--muted);flex:1;}
+.mic-btn{background:var(--surf2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:15px;padding:3px 8px;cursor:pointer;transition:background .15s;}
+.mic-btn.active{background:var(--danger);border-color:var(--danger);}
+.mic-st{font-size:10px;color:var(--muted);margin-bottom:2px;font-family:var(--mono);}
+.mic-st.on{color:var(--danger);}
+.ocr-out{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:7px;font-family:var(--mono);font-size:11px;color:var(--muted);max-height:80px;overflow-y:auto;white-space:pre-wrap;margin-top:5px;}
+
+/* MAIN */
+main{overflow-y:auto;display:flex;flex-direction:column;}
+.tabs{display:flex;gap:2px;padding:11px 18px 0;border-bottom:1px solid var(--border);background:var(--surf);position:sticky;top:0;z-index:10;}
+.tab{padding:7px 15px;border-radius:6px 6px 0 0;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);border:1px solid transparent;border-bottom:none;background:transparent;transition:color .15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--text);background:var(--bg);border-color:var(--border);border-bottom-color:var(--bg);margin-bottom:-1px;}
+.tab-content{display:none;padding:22px;flex:1;}
+.tab-content.active{display:block;}
+
+/* QUESTION CARD */
+.q-topic{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;}
+.q-text{font-family:var(--serif);font-size:22px;line-height:1.5;margin-bottom:18px;}
+.q-ans{font-size:15px;line-height:1.6;color:var(--muted);padding:15px;background:var(--surf2);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;min-height:50px;}
+.q-ans.revealed{color:var(--text);}
+.wrong-panel{margin-top:22px;background:#1a1500;border:1px solid #4a3800;border-radius:var(--r);padding:15px;}
+.wrong-panel h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);margin-bottom:10px;}
+.empty{text-align:center;padding:55px 20px;color:var(--muted);font-family:var(--serif);font-size:18px;}
+.empty small{display:block;font-family:var(--sans);font-size:12px;margin-top:7px;}
+
+/* TABLE */
+.dt-wrap{overflow-x:auto;}
+table.dt{width:100%;border-collapse:collapse;font-size:12px;}
+table.dt th{text-align:left;padding:8px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surf);position:sticky;top:0;}
+table.dt td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.4;word-break:break-word;}
+table.dt tr:hover td{background:var(--surf2);cursor:pointer;}
+table.dt tr.sel td{background:#0f1e38;border-left:2px solid var(--accent);}
+.pill{display:inline-block;background:#2d1010;color:var(--danger);font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:10px;}
+.pill-z{background:var(--surf2);color:var(--muted);}
+
+/* EDIT PANEL */
+.edit-panel{background:#0a1628;border:1px solid #1e3a6e;border-radius:var(--r);padding:15px;margin-bottom:14px;}
+.edit-panel h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:11px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* PAGINATION */
+.pg{display:flex;align-items:center;gap:6px;margin-top:11px;font-size:12px;color:var(--muted);}
+.pg-btn{background:var(--surf2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:3px 10px;cursor:pointer;font-size:12px;}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed;}
+.pg-info{font-family:var(--mono);font-size:11px;}
+
+/* SEARCH */
+.srch{display:flex;gap:8px;margin-bottom:11px;align-items:center;}
+.srch input{flex:1;margin:0;}
+
+/* DICTATE BOX */
+.dictate-box{background:var(--surf2);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:13px;}
+.dictate-box h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);margin-bottom:9px;}
+
+/* NOTIFICATIONS */
+#notif{position:fixed;bottom:18px;right:18px;z-index:999;display:flex;flex-direction:column;gap:5px;pointer-events:none;}
+.n{padding:9px 15px;border-radius:8px;font-size:13px;font-weight:500;animation:nIn .22s ease;pointer-events:auto;max-width:310px;}
+@keyframes nIn{from{transform:translateX(25px);opacity:0}to{transform:translateX(0);opacity:1}}
+.n-msg{background:#0f2d1e;color:var(--success);border:1px solid #1a5c38;}
+.n-warn{background:#1a1500;color:var(--warn);border:1px solid #4a3800;}
+.n-err{background:#2d1010;color:var(--danger);border:1px solid #5c2020;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎯 <span>Patent Bar</span> Adaptive Trainer</h1>
+  <span id="hbadge" class="badge badge-none">No data loaded</span>
+</header>
+
+<div class="layout">
+
+<!-- ===== SIDEBAR ===== -->
+<aside>
+
+  <div class="slabel">📂 Data Source</div>
+
+  <div class="card">
+    <div class="card-title">☁️ Google Sheet</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:7px;">Paste URL. Sheet must be <strong>'Anyone with the link can view'</strong>.</p>
+    <input type="url" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/...">
+    <button class="btn btn-outline btn-sm" onclick="loadGSheet()">Load Google Sheet</button>
+  </div>
+
+  <div class="card" style="background:#1a1500;border-color:#4a3800;">
+    <div class="card-title">📄 Excel / CSV</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:7px;">Columns: <code style="font-family:var(--mono);color:var(--accent);">topic, question, answer, wrong_count, hint</code></p>
+    <input type="file" id="file-in" accept=".xlsx,.csv" class="file-in" onchange="loadFile(this)">
+  </div>
+
+  <div id="dl-sec" style="display:none;">
+    <div class="slabel">💾 Save Your Work</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:5px;">All changes are local. Download to keep them.</p>
+    <button class="btn btn-ghost btn-sm" onclick="downloadCSV()">💾 Download as CSV</button>
+  </div>
+
+  <hr>
+
+  <div class="slabel">🎮 Study Controls</div>
+  <button class="btn btn-primary" onclick="nextQ()">Next Question</button>
+  <button class="btn btn-ghost"   onclick="revealAns()">Reveal Answer</button>
+  <button class="btn btn-danger"  onclick="markWrong()">Mark Wrong ❌</button>
+  <button class="btn btn-success" onclick="markCorrect()">Mark Correct ✅</button>
+  <label class="chk-row">
+    <input type="checkbox" id="rwonly" onchange="toggleReview()">
+    <span>Review Wrong Questions Only</span>
+  </label>
+
+  <hr>
+
+  <div class="slabel">📷 Scan from Image (OCR)</div>
+  <div class="card">
+    <input type="file" id="ocr-in" accept="image/png,image/jpeg,image/tiff" class="file-in">
+    <button class="btn btn-ghost btn-sm" onclick="runOCR()" style="margin-top:5px;">🔍 Extract Text</button>
+    <div class="ocr-out" id="ocr-out">Upload an image and click Extract Text.</div>
+    <div class="btn-row" style="margin-top:5px;">
+      <button class="btn btn-ghost btn-sm" onclick="ocrTo('new-q')">⬇ Question</button>
+      <button class="btn btn-ghost btn-sm" onclick="ocrTo('new-a')">⬇ Answer</button>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="slabel">➕ Add Question</div>
+  <label>Topic</label>
+  <input type="text" id="new-t">
+  <label>Question</label>
+  <textarea id="new-q" rows="3"></textarea>
+  <label>Answer</label>
+  <textarea id="new-a" rows="3"></textarea>
+  <label>MPEP Chapter / Hint</label>
+  <input type="text" id="new-h">
+  <button class="btn btn-primary" onclick="addQ('new-t','new-q','new-a','new-h')">Add Question</button>
+
+</aside>
+
+<!-- ===== MAIN ===== -->
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('tq',this)">📝 Question</button>
+    <button class="tab"        onclick="showTab('th',this)">💡 Hint</button>
+    <button class="tab"        onclick="showTab('tw',this)">📊 Weak Areas</button>
+    <button class="tab"        onclick="showTab('ta',this)">📋 All Questions</button>
+  </div>
+
+  <!-- Question Tab -->
+  <div id="tq" class="tab-content active">
+    <div id="q-empty" class="empty">No questions loaded.<small>Load a Google Sheet or upload a file to begin.</small></div>
+    <div id="q-card" style="display:none;">
+      <div class="q-topic" id="q-top"></div>
+      <div class="q-text"  id="q-txt"></div>
+      <div class="q-ans"   id="q-ans">Think first — click Reveal Answer when ready.</div>
+      <div class="wrong-panel" id="wrong-panel" style="display:none;">
+        <h4>📋 All Wrong Questions — Study Reference</h4>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">These are the questions you have marked wrong.</p>
+        <div class="dt-wrap">
+          <table class="dt" id="wr-tbl">
+            <thead><tr><th style="width:55px">Wrong</th><th style="width:90px">Topic</th><th>Question</th><th>Answer</th><th>Hint</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hint Tab -->
+  <div id="th" class="tab-content">
+    <div id="hint-txt" style="font-size:15px;line-height:1.6;padding:18px;background:var(--surf2);border-radius:var(--r);border-left:3px solid var(--accent2);">Load a question to see its hint.</div>
+  </div>
+
+  <!-- Weak Areas Tab -->
+  <div id="tw" class="tab-content">
+    <p style="color:var(--muted);font-size:12px;margin-bottom:13px;">Questions marked wrong most often, sorted by frequency.</p>
+    <div class="dt-wrap">
+      <table class="dt" id="weak-tbl">
+        <thead><tr><th style="width:90px">Topic</th><th>Question</th><th>Answer</th><th style="width:65px">Wrong</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- All Questions Tab -->
+  <div id="ta" class="tab-content">
+
+    <!-- Dictation -->
+    <div class="dictate-box">
+      <h4>🎤 Add Question by Dictation</h4>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:9px;">Click a mic, speak freely, click again to stop. Chrome & Edge only.</p>
+      <label>Topic</label>
+      <input type="text" id="d-t">
+      <div class="mic-row">
+        <span>Question</span>
+        <button class="mic-btn" id="mbq" onclick="toggleMic('d-q','mbq','msq')">🎤</button>
+      </div>
+      <div class="mic-st" id="msq">Click mic to dictate</div>
+      <textarea id="d-q" rows="2"></textarea>
+      <div class="mic-row">
+        <span>Answer</span>
+        <button class="mic-btn" id="mba" onclick="toggleMic('d-a','mba','msa')">🎤</button>
+      </div>
+      <div class="mic-st" id="msa">Click mic to dictate</div>
+      <textarea id="d-a" rows="2"></textarea>
+      <label>MPEP Chapter / Hint</label>
+      <input type="text" id="d-h">
+      <button class="btn btn-success btn-sm" onclick="addQ('d-t','d-q','d-a','d-h')" style="margin-top:7px;">✅ Add Question</button>
+    </div>
+
+    <!-- Edit panel (shown on row click) -->
+    <div class="edit-panel" id="edit-panel" style="display:none;">
+      <h4>✏️ Editing Row <span id="edit-lbl"></span></h4>
+      <div class="two-col">
+        <div><label>Topic</label><input type="text" id="e-t"></div>
+        <div><label>Hint</label><input type="text" id="e-h"></div>
+      </div>
+      <label>Question</label><textarea id="e-q" rows="3"></textarea>
+      <label>Answer</label><textarea id="e-a" rows="3"></textarea>
+      <div class="btn-row" style="margin-top:9px;">
+        <button class="btn btn-success" onclick="saveEdit()">💾 Save Changes</button>
+        <button class="btn btn-danger"  onclick="deleteRow()">🗑 Delete Row</button>
+      </div>
+    </div>
+
+    <div class="srch">
+      <input type="text" id="srch" placeholder="🔍 Search questions..." oninput="renderAll()">
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap;" id="all-cnt"></span>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:7px;">💡 Click any row to edit or delete it.</p>
+    <div class="dt-wrap">
+      <table class="dt" id="all-tbl">
+        <thead><tr>
+          <th style="width:95px">Topic</th>
+          <th style="width:260px">Question</th>
+          <th style="width:260px">Answer</th>
+          <th style="width:95px">Hint</th>
+          <th style="width:65px">Wrong</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pg">
+      <button class="pg-btn" id="pp" onclick="pg(-1)">← Prev</button>
+      <span class="pg-info" id="pi"></span>
+      <button class="pg-btn" id="np" onclick="pg(1)">Next →</button>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<div id="notif"></div>
+
+<!-- SheetJS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+// ─── STATE ───────────────────────────────────
+let db = [], curIdx = null, showAns = false,
+    revMode = false, selRow = null, ocrTxt = "",
+    recog = null, micTarget = null,
+    page = 1;
+const PG = 15;
+
+// ─── NOTIFY ──────────────────────────────────
+function notify(msg, t = "msg") {
+  const el = document.createElement("div");
+  el.className = "n n-" + t; el.textContent = msg;
+  document.getElementById("notif").appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ─── TABS ─────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll(".tab-content").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  if (id === "tw") renderWeak();
+  if (id === "ta") renderAll();
+}
+
+// ─── NORMALIZE ───────────────────────────────
+function normalize(rows) {
+  if (!rows.length) throw new Error("No rows found.");
+  const req = ["topic","question","answer","wrong_count","hint"];
+  const keys = Object.keys(rows[0]).map(k => k.toLowerCase().trim());
+  const miss = req.filter(r => !keys.includes(r));
+  if (miss.length) throw new Error("Missing columns: " + miss.join(", "));
+  return rows.map(r => {
+    const n = {};
+    Object.entries(r).forEach(([k,v]) => n[k.toLowerCase().trim()] = v ?? "");
+    n.wrong_count = parseInt(n.wrong_count) || 0;
+    return n;
+  });
+}
+
+function updateBadge() {
+  const b = document.getElementById("hbadge");
+  const d = document.getElementById("dl-sec");
+  if (!db.length) { b.className = "badge badge-none"; b.textContent = "No data loaded"; d.style.display = "none"; }
+  else { b.className = "badge badge-ok"; b.textContent = db.length + " questions loaded"; d.style.display = "block"; }
+}
+
+// ─── LOAD GOOGLE SHEET ───────────────────────
+async function loadGSheet() {
+  const url = document.getElementById("sheet-url").value.trim();
+  if (!url) { notify("Please paste a Google Sheet URL first.", "err"); return; }
+  const m = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+  if (!m) { notify("Invalid Google Sheet URL.", "err"); return; }
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv`;
+  notify("Loading from Google Sheet...", "msg");
+  try {
+    const res = await fetch(csvUrl);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    db = normalize(parseCSV(await res.text()));
+    curIdx = null; selRow = null;
+    updateBadge(); pickQ();
+    notify("✅ Loaded " + db.length + " questions. Changes are local — download to save.", "msg");
+  } catch(e) {
+    notify("Could not load sheet. Ensure sharing is 'Anyone with the link can view'.", "err");
+  }
+}
+
+// ─── LOAD FILE ───────────────────────────────
+function loadFile(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = e => {
+    try {
+      let rows;
+      if (f.name.endsWith(".csv")) rows = parseCSV(e.target.result);
+      else {
+        const wb = XLSX.read(e.target.result, { type: "binary" });
+        rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+      }
+      db = normalize(rows); curIdx = null; selRow = null;
+      updateBadge(); pickQ();
+      notify("✅ File loaded successfully!", "msg");
+    } catch(err) { notify("File error: " + err.message, "err"); }
+  };
+  if (f.name.endsWith(".csv")) rd.readAsText(f); else rd.readAsBinaryString(f);
+}
+
+// ─── CSV PARSER ──────────────────────────────
+function parseCSV(txt) {
+  const lines = txt.trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+  const hdr = csvSplit(lines[0]);
+  return lines.slice(1).map(l => {
+    const v = csvSplit(l), o = {};
+    hdr.forEach((h,i) => o[h] = v[i] ?? "");
+    return o;
+  });
+}
+function csvSplit(l) {
+  const r = []; let c = "", q = false;
+  for (let i = 0; i < l.length; i++) {
+    if (l[i] === '"') q = !q;
+    else if (l[i] === ',' && !q) { r.push(c.trim()); c = ""; }
+    else c += l[i];
+  }
+  r.push(c.trim()); return r;
+}
+
+// ─── DOWNLOAD CSV ────────────────────────────
+function downloadCSV() {
+  const h = ["topic","question","answer","wrong_count","hint"];
+  const rows = [h.join(",")].concat(db.map(r =>
+    h.map(k => '"' + String(r[k]??'').replace(/"/g,'""') + '"').join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.join("\n")], {type:"text/csv"}));
+  a.download = "patent_bar_" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click();
+}
+
+// ─── QUESTION FLOW ───────────────────────────
+function pool() {
+  return revMode ? db.filter(r => r.wrong_count > 0) : db;
+}
+function pickQ() {
+  const p = pool();
+  if (!p.length) { if (revMode) notify("No wrong questions yet!", "warn"); return; }
+  const w = p.map(r => (r.wrong_count||0) + 1);
+  const tot = w.reduce((a,b)=>a+b,0);
+  let rnd = Math.random() * tot, pick = p[p.length-1];
+  for (let i = 0; i < p.length; i++) { rnd -= w[i]; if (rnd <= 0) { pick = p[i]; break; } }
+  curIdx = db.indexOf(pick); showAns = false; renderQ();
+}
+function nextQ()    { pickQ(); }
+function revealAns(){ showAns = true; renderQ(); }
+function markWrong(){
+  if (curIdx === null) return;
+  db[curIdx].wrong_count = (db[curIdx].wrong_count||0) + 1;
+  notify("Marked as wrong.", "warn"); renderQ(); renderWeak(); renderWrongRef();
+}
+function markCorrect(){
+  if (curIdx === null) return;
+  db[curIdx].wrong_count = Math.max(0,(db[curIdx].wrong_count||0) - 1);
+  notify("Marked as correct.", "msg"); renderQ(); renderWeak(); renderWrongRef();
+}
+function toggleReview(){
+  revMode = document.getElementById("rwonly").checked;
+  document.getElementById("wrong-panel").style.display = revMode ? "block" : "none";
+  if (revMode) renderWrongRef();
+  pickQ();
+}
+
+// ─── RENDER QUESTION ─────────────────────────
+function renderQ() {
+  const empty = document.getElementById("q-empty"), card = document.getElementById("q-card");
+  if (!db.length || curIdx === null) { empty.style.display="block"; card.style.display="none"; return; }
+  empty.style.display="none"; card.style.display="block";
+  const r = db[curIdx];
+  document.getElementById("q-top").textContent = r.topic || "(No Topic)";
+  document.getElementById("q-txt").textContent  = r.question || "";
+  const a = document.getElementById("q-ans");
+  if (showAns) { a.textContent = r.answer || "(No answer)"; a.className = "q-ans revealed"; }
+  else { a.textContent = "Think first — click Reveal Answer when ready."; a.className = "q-ans"; }
+  document.getElementById("hint-txt").textContent = (r.hint && r.hint.trim()) ? r.hint : "No hint available.";
+}
+
+// ─── RENDER TABLES ───────────────────────────
+function esc(s) {
+  return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function pill(n){ return n > 0 ? `<span class="pill">${n}</span>` : `<span class="pill pill-z">0</span>`; }
+
+function renderWeak() {
+  const tb = document.querySelector("#weak-tbl tbody");
+  const rows = [...db].filter(r=>r.wrong_count>0).sort((a,b)=>b.wrong_count-a.wrong_count);
+  if (!rows.length) { tb.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:18px;">No wrong questions yet.</td></tr>'; return; }
+  tb.innerHTML = rows.map(r=>`<tr><td>${esc(r.topic)}</td><td>${esc(r.question)}</td><td>${esc(r.answer)}</td><td>${pill(r.wrong_count)}</td></tr>`).join("");
+}
+
+function renderWrongRef() {
+  const tb = document.querySelector("#wr-tbl tbody");
+  const rows = [...db].filter(r=>r.wrong_count>0).sort((a,b)=>b.wrong_count-a.wrong_count);
+  tb.innerHTML = rows.map(r=>`<tr><td>${pill(r.wrong_count)}</td><td>${esc(r.topic)}</td><td>${esc(r.question)}</td><td>${esc(r.answer)}</td><td>${esc(r.hint)}</td></tr>`).join("");
+}
+
+function renderAll() {
+  const q = document.getElementById("srch").value.toLowerCase();
+  let rows = [...db].sort((a,b)=>String(a.topic).localeCompare(String(b.topic)));
+  if (q) rows = rows.filter(r=>["topic","question","answer","hint"].some(k=>String(r[k]).toLowerCase().includes(q)));
+  const tot = rows.length, pages = Math.max(1,Math.ceil(tot/PG));
+  if (page > pages) page = pages;
+  const sl = rows.slice((page-1)*PG, page*PG);
+  document.getElementById("all-cnt").textContent = tot + " rows";
+  document.getElementById("pi").textContent = `Page ${page} of ${pages}`;
+  document.getElementById("pp").disabled = page<=1;
+  document.getElementById("np").disabled = page>=pages;
+  const tb = document.querySelector("#all-tbl tbody");
+  if (!sl.length){ tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">No questions found.</td></tr>'; return; }
+  tb.innerHTML = sl.map(r=>{
+    const oi = db.indexOf(r);
+    return `<tr class="${selRow===oi?'sel':''}" onclick="selR(${oi})">
+      <td>${esc(r.topic)}</td><td>${esc(r.question)}</td><td>${esc(r.answer)}</td><td>${esc(r.hint)}</td><td>${pill(r.wrong_count)}</td>
+    </tr>`;
+  }).join("");
+}
+function pg(d){ page+=d; renderAll(); }
+
+// ─── ROW EDIT ────────────────────────────────
+function selR(i) {
+  selRow = i; const r = db[i];
+  document.getElementById("edit-lbl").textContent = i+1;
+  document.getElementById("e-t").value = r.topic    || "";
+  document.getElementById("e-q").value = r.question || "";
+  document.getElementById("e-a").value = r.answer   || "";
+  document.getElementById("e-h").value = r.hint     || "";
+  const ep = document.getElementById("edit-panel");
+  ep.style.display = "block";
+  ep.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  renderAll();
+}
+function saveEdit() {
+  if (selRow === null) return;
+  const t = document.getElementById("e-t").value.trim(),
+        q = document.getElementById("e-q").value.trim(),
+        a = document.getElementById("e-a").value.trim();
+  if (!t||!q||!a){ notify("Topic, Question, and Answer cannot be empty.", "err"); return; }
+  db[selRow].topic    = t;
+  db[selRow].question = q;
+  db[selRow].answer   = a;
+  db[selRow].hint     = document.getElementById("e-h").value.trim();
+  selRow = null;
+  document.getElementById("edit-panel").style.display = "none";
+  renderAll(); notify("✅ Row updated. Download CSV to save permanently.", "msg");
+}
+function deleteRow() {
+  if (selRow === null) return;
+  if (curIdx === selRow) { curIdx = null; renderQ(); }
+  else if (curIdx !== null && curIdx > selRow) curIdx--;
+  db.splice(selRow, 1); selRow = null;
+  document.getElementById("edit-panel").style.display = "none";
+  updateBadge(); renderAll();
+  notify("🗑 Row deleted. Download CSV to save permanently.", "warn");
+}
+
+// ─── ADD QUESTION ────────────────────────────
+function addQ(tId, qId, aId, hId) {
+  const t = document.getElementById(tId).value.trim(),
+        q = document.getElementById(qId).value.trim(),
+        a = document.getElementById(aId).value.trim(),
+        h = document.getElementById(hId).value.trim();
+  if (!t||!q||!a){ notify("Please fill in Topic, Question, and Answer.", "err"); return; }
+  if (db.some(r=>r.question.toLowerCase()===q.toLowerCase())){ notify("Duplicate question — not added.", "err"); return; }
+  db.push({ topic:t, question:q, answer:a, wrong_count:0, hint:h });
+  ["tId","qId","aId","hId"].forEach(id => { const el = document.getElementById(eval(id)); if(el) el.value=""; });
+  // clear fields by id
+  document.getElementById(tId).value = "";
+  document.getElementById(qId).value = "";
+  document.getElementById(aId).value = "";
+  document.getElementById(hId).value = "";
+  updateBadge(); renderAll();
+  notify("✅ Question added. Download CSV to save permanently.", "msg");
+}
+
+// ─── OCR ─────────────────────────────────────
+let tessLoaded = false;
+async function runOCR() {
+  const f = document.getElementById("ocr-in").files[0];
+  if (!f){ notify("Please select an image first.", "err"); return; }
+  if (!tessLoaded) {
+    await new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
+    tessLoaded = true;
+  }
+  document.getElementById("ocr-out").textContent = "🔍 Running OCR...";
+  notify("🔍 Running OCR...", "msg");
+  try {
+    const { data: { text } } = await Tesseract.recognize(f, "eng");
+    ocrTxt = text.trim();
+    document.getElementById("ocr-out").textContent = ocrTxt || "(No text found)";
+    notify("✅ OCR done!", "msg");
+  } catch(e) { notify("OCR error: " + e.message, "err"); }
+}
+function ocrTo(id) {
+  if (!ocrTxt){ notify("No OCR text yet.", "warn"); return; }
+  document.getElementById(id).value = ocrTxt;
+  notify("Copied to field.", "msg");
+}
+
+// ─── WEB SPEECH ──────────────────────────────
+function initMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ alert("Speech recognition not supported.\nUse Chrome or Edge."); return false; }
+  recog = new SR(); recog.lang="en-US"; recog.continuous=true; recog.interimResults=false;
+  recog.onresult = e => {
+    let t="";
+    for(let i=e.resultIndex;i<e.results.length;i++) if(e.results[i].isFinal) t+=e.results[i][0].transcript+" ";
+    if(micTarget&&t.trim()){ const el=document.getElementById(micTarget); if(el) el.value=(el.value+" "+t).trim(); }
+  };
+  recog.onerror = () => resetMic();
+  recog.onend   = () => { if(micTarget!==null){ try{recog.start();}catch(e){} } };
+  return true;
+}
+function resetMic() {
+  micTarget = null;
+  document.querySelectorAll(".mic-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".mic-st").forEach(s=>{ s.textContent="Click mic to dictate"; s.className="mic-st"; });
+}
+function toggleMic(tgtId, btnId, stId) {
+  if (micTarget === tgtId) {
+    micTarget = null; if(recog){ try{recog.stop();}catch(e){} }
+    document.getElementById(btnId).classList.remove("active");
+    document.getElementById(stId).textContent="Click mic to dictate"; document.getElementById(stId).className="mic-st";
+  } else {
+    if(micTarget!==null){ if(recog){ try{recog.stop();}catch(e){} } resetMic(); }
+    if(!recog&&!initMic()) return;
+    micTarget=tgtId;
+    document.getElementById(btnId).classList.add("active");
+    document.getElementById(stId).textContent="🔴 Listening..."; document.getElementById(stId).className="mic-st on";
+    try{recog.start();}catch(e){}
+  }
+}
+
+// init
+renderQ();
+</script>
+</body>
+</html>
